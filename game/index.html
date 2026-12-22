@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape the Alchemist's Study</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="frame">
+  <header id="topbar">
+    <div id="title-block">
+      <h1>Escape the Alchemist's Study</h1>
+      <p id="subtitle">The door is locked. The old alchemist vanished at a quarter past three. Find your way out.</p>
+    </div>
+    <div id="stats">
+      <div class="stat"><span class="stat-label">Time</span><span id="timer">00:00</span></div>
+      <div class="stat"><span class="stat-label">Steps</span><span id="step-count">0</span></div>
+      <button id="hint-button" type="button">Hint (<span id="hints-left">5</span>)</button>
+      <button id="restart-button" type="button">Restart</button>
+    </div>
+  </header>
+
+  <main id="room" aria-label="The alchemist's study">
+    <div id="wall"></div>
+    <div id="floor"></div>
+    <div id="candle-glow"></div>
+
+    <!-- Bookshelf, far left -->
+    <div class="hotspot" id="bookshelf" data-object="bookshelf" role="button" tabindex="0" aria-label="Bookshelf">
+      <div class="shelf-row" id="shelf-row-1">
+        <span class="book spine-red">Herbs</span><span class="book spine-green">Salts</span><span class="book spine-blue">Stars</span><span class="book spine-purple">Elixirs</span><span class="book spine-brown">Ores</span>
+      </div>
+      <div class="shelf-plank"></div>
+      <div class="shelf-row" id="shelf-row-2">
+        <span class="book spine-teal">Tides</span><span class="book spine-gold" id="aurum-spine">Aurum</span><span class="book spine-red">Ashes</span><span class="book spine-green">Roots</span><span class="book spine-blue">Vapours</span>
+      </div>
+      <div class="shelf-plank"></div>
+      <div class="shelf-row" id="shelf-row-3">
+        <span class="book spine-brown">Bones</span><span class="book spine-purple">Moons</span><span class="book spine-teal">Glass</span><span class="book spine-red">Embers</span>
+      </div>
+      <div class="shelf-plank"></div>
+      <div class="shelf-label">The alchemist's library</div>
+    </div>
+
+    <!-- Wall clock, centre top -->
+    <div class="hotspot" id="wall-clock" data-object="clock" role="button" tabindex="0" aria-label="Wall clock">
+      <div id="clock-face">
+        <span class="clock-numeral n12">12</span><span class="clock-numeral n3">3</span><span class="clock-numeral n6">6</span><span class="clock-numeral n9">9</span>
+        <div id="clock-hour-hand"></div>
+        <div id="clock-minute-hand"></div>
+        <div id="clock-pin"></div>
+      </div>
+      <div id="clock-caption">Stopped at 12:00</div>
+    </div>
+
+    <!-- Portrait, right of the clock; the safe hides behind it -->
+    <div id="safe" aria-label="Wall safe">
+      <div id="safe-door">
+        <div id="safe-dial"></div>
+        <div id="safe-handle"></div>
+      </div>
+      <div id="safe-inside">
+        <div id="iron-key-on-shelf" class="hotspot" data-object="iron-key" role="button" tabindex="0" aria-label="Iron key inside the safe">🗝</div>
+      </div>
+    </div>
+    <div class="hotspot" id="portrait" data-object="portrait" role="button" tabindex="0" aria-label="Portrait of the alchemist">
+      <div id="portrait-canvas">
+        <div id="portrait-figure"></div>
+        <div id="portrait-name">E. AURELIUS, 1694</div>
+      </div>
+    </div>
+
+    <!-- Desk, centre left, with a locked drawer -->
+    <div class="hotspot" id="desk" data-object="desk" role="button" tabindex="0" aria-label="Writing desk">
+      <div id="desk-top">
+        <div id="inkwell"></div>
+        <div id="quill"></div>
+        <div id="candle"><div class="flame"></div></div>
+        <div id="desk-books"></div>
+      </div>
+      <div id="desk-drawer">
+        <div id="drawer-lock" title="Locked">🔒</div>
+        <div id="drawer-knob"></div>
+      </div>
+      <div id="desk-legs"></div>
+    </div>
+    <div id="drawer-note" class="hotspot" data-object="note" role="button" tabindex="0" aria-label="A folded note">✉</div>
+
+    <!-- Rug, on the floor before the desk -->
+    <div class="hotspot" id="rug" data-object="rug" role="button" tabindex="0" aria-label="Worn rug">
+      <div id="rug-pattern"></div>
+      <div id="brass-key" class="hotspot" data-object="brass-key" role="button" tabindex="0" aria-label="Brass key under the rug">🔑</div>
+    </div>
+
+    <!-- Door, far right, with a bolt and a word lock -->
+    <div class="hotspot" id="door" data-object="door" role="button" tabindex="0" aria-label="Locked door">
+      <div id="door-panel-top"></div>
+      <div id="door-panel-bottom"></div>
+      <div id="door-knob"></div>
+      <div id="door-bolt"></div>
+      <div id="door-plate">A U R U M</div>
+    </div>
+
+    <div id="message-bar" aria-live="polite"></div>
+  </main>
+
+  <footer id="inventory-bar">
+    <div id="inventory-label">Inventory</div>
+    <div id="inventory-slots">
+      <div class="slot" data-slot="0"><span class="slot-empty">—</span></div>
+      <div class="slot" data-slot="1"><span class="slot-empty">—</span></div>
+      <div class="slot" data-slot="2"><span class="slot-empty">—</span></div>
+      <div class="slot" data-slot="3"><span class="slot-empty">—</span></div>
+    </div>
+    <div id="progress-block">
+      <div id="progress-label">Escape progress</div>
+      <div id="progress-track"><div id="progress-fill"></div></div>
+      <div id="progress-text">0 / 7 clues solved</div>
+    </div>
+  </footer>
+
+  <!-- Clock panel -->
+  <div class="overlay" id="clock-panel" hidden>
+    <div class="panel">
+      <h2>The wall clock</h2>
+      <p class="panel-text">The hands have not moved since the master vanished. Turn the dials to set the time.</p>
+      <div id="clock-set-display">12:00</div>
+      <div class="dial-row">
+        <button type="button" data-clock="hour-down">− hour</button>
+        <button type="button" data-clock="hour-up">+ hour</button>
+        <button type="button" data-clock="minute-down">− 5 min</button>
+        <button type="button" data-clock="minute-up">+ 5 min</button>
+      </div>
+      <div class="panel-buttons">
+        <button type="button" id="clock-set-button">Set the clock</button>
+        <button type="button" class="close-panel">Step back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safe panel -->
+  <div class="overlay" id="safe-panel" hidden>
+    <div class="panel">
+      <h2>The wall safe</h2>
+      <p class="panel-text">Four brass wheels. The note said something about the time the master vanished.</p>
+      <div id="safe-code-display">_ _ _ _</div>
+      <div id="safe-keypad">
+        <button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+        <button type="button" id="safe-clear">C</button><button type="button" data-digit="0">0</button><button type="button" id="safe-open">Open</button>
+      </div>
+      <div class="panel-buttons">
+        <button type="button" class="close-panel">Step back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookshelf panel -->
+  <div class="overlay" id="books-panel" hidden>
+    <div class="panel wide-panel">
+      <h2>The bookshelf</h2>
+      <p class="panel-text">Dusty spines, each one a life's work. One of them looks newer than the rest.</p>
+      <div id="book-row">
+        <button type="button" class="panel-book spine-red" data-book="Herbs">Herbs</button>
+        <button type="button" class="panel-book spine-green" data-book="Salts">Salts</button>
+        <button type="button" class="panel-book spine-blue" data-book="Stars">Stars</button>
+        <button type="button" class="panel-book spine-purple" data-book="Elixirs">Elixirs</button>
+        <button type="button" class="panel-book spine-teal" data-book="Tides">Tides</button>
+        <button type="button" class="panel-book spine-gold" data-book="Aurum" id="aurum-book">Aurum</button>
+        <button type="button" class="panel-book spine-brown" data-book="Ores">Ores</button>
+        <button type="button" class="panel-book spine-red" data-book="Ashes">Ashes</button>
+      </div>
+      <p id="book-readout" class="panel-text"></p>
+      <div class="panel-buttons">
+        <button type="button" class="close-panel">Step back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Door word-lock panel -->
+  <div class="overlay" id="door-panel" hidden>
+    <div class="panel wide-panel">
+      <h2>The door</h2>
+      <p class="panel-text" id="door-panel-text">The bolt is drawn, but the word lock still holds. The plate above the knob reads A U R U M.</p>
+      <div id="door-word-display">_ _ _ _</div>
+      <div id="door-keyboard">
+        <div class="kb-row"><button type="button" data-letter="Q">Q</button><button type="button" data-letter="W">W</button><button type="button" data-letter="E">E</button><button type="button" data-letter="R">R</button><button type="button" data-letter="T">T</button><button type="button" data-letter="Y">Y</button><button type="button" data-letter="U">U</button><button type="button" data-letter="I">I</button><button type="button" data-letter="O">O</button><button type="button" data-letter="P">P</button></div>
+        <div class="kb-row"><button type="button" data-letter="A">A</button><button type="button" data-letter="S">S</button><button type="button" data-letter="D">D</button><button type="button" data-letter="F">F</button><button type="button" data-letter="G">G</button><button type="button" data-letter="H">H</button><button type="button" data-letter="J">J</button><button type="button" data-letter="K">K</button><button type="button" data-letter="L">L</button></div>
+        <div class="kb-row"><button type="button" data-letter="Z">Z</button><button type="button" data-letter="X">X</button><button type="button" data-letter="C">C</button><button type="button" data-letter="V">V</button><button type="button" data-letter="B">B</button><button type="button" data-letter="N">N</button><button type="button" data-letter="M">M</button><button type="button" id="door-backspace">⌫</button></div>
+      </div>
+      <div class="panel-buttons">
+        <button type="button" id="door-try-button">Try the word</button>
+        <button type="button" class="close-panel">Step back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Note modal -->
+  <div class="overlay" id="note-modal" hidden>
+    <div class="panel note-panel">
+      <h2>A folded note</h2>
+      <p class="note-text">“If you are reading this, the hour has come round again.<br><br>The clock stopped the moment I vanished — a quarter past three. Set it right, and the old portrait will finally give up its secret.<br><br>— E. Aurelius”</p>
+      <div class="panel-buttons">
+        <button type="button" class="close-panel">Put the note away</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win screen -->
+  <div class="overlay" id="win-screen" hidden>
+    <div class="panel win-panel">
+      <h2>You escaped!</h2>
+      <p class="panel-text">The door swings open onto cold night air. The study keeps its secrets — but you are free.</p>
+      <p id="win-stats"></p>
+      <div class="panel-buttons">
+        <button type="button" id="play-again-button">Play again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="puzzles.js"></script>
+<script src="ui.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
